@@ -363,8 +363,8 @@ void sys_exit_handlers(void)
     while (natexit > 0) { natexit--; uint32_t a = atexit_list[natexit].arg; uint32_t fn = atexit_list[natexit].fn; atexit_list[natexit].fn = 0; if (fn) g_call(c, fn, 1, &a); }
 }
 /* exit(): the game's exit handlers (static destructors, atexit) first, as C does, then the host's */
-IMP(_exit)  { extern unsigned long long hw_ms(void); hw_log("exit(%d) at %llu ms", (int)ARG(0), hw_ms()); sys_exit_handlers(); hw_log("exit handlers done at %llu ms", hw_ms()); fflush(0); exit((int)ARG(0)); }
-IMP(__exit) { extern unsigned long long hw_ms(void); hw_log("_exit(%d) at %llu ms from %08x", (int)ARG(0), hw_ms(), rt_r32(G_MEM, c->esp)); fflush(0); _exit((int)ARG(0)); }
+IMP(_exit)  { extern unsigned long long hw_ms(void); void hw_session_end(int); hw_log("exit(%d) at %llu ms", (int)ARG(0), hw_ms()); sys_exit_handlers(); hw_log("exit handlers done at %llu ms", hw_ms()); fflush(0); hw_session_end((int)ARG(0)); exit((int)ARG(0)); }
+IMP(__exit) { extern unsigned long long hw_ms(void); void hw_session_end(int); hw_log("_exit(%d) at %llu ms from %08x", (int)ARG(0), hw_ms(), rt_r32(G_MEM, c->esp)); fflush(0); hw_session_end((int)ARG(0)); _exit((int)ARG(0)); }
 IMP(_abort) { hw_log("abort() called from %08x", rt_r32(G_MEM, c->esp)); rt_unhandled(c, rt_r32(G_MEM, c->esp), "abort"); }
 IMP(___stack_chk_fail) { uint32_t g = g_data("___stack_chk_guard", 4); hw_log("stack check: guard %08x, frame copy [ebp-0x10] %08x (ebp %08x), slot 68103c = %08x", rt_r32(G_MEM, g), rt_r32(G_MEM, c->ebp - 16), c->ebp, rt_r32(G_MEM, 0x68103c)); rt_unhandled(c, rt_r32(G_MEM, c->esp), "stack protector: guest stack corrupted"); }
 static struct { char *name; uint32_t g; } envs[256]; static int nenvs; static pthread_mutex_t env_lock = PTHREAD_MUTEX_INITIALIZER;

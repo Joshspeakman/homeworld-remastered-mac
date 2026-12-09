@@ -48,7 +48,7 @@ echo "== recompiling (a few minutes)"
 echo "== building $NAME.app"
 STAGE="$OUT/$NAME.app"; rm -rf "$STAGE"
 mkdir -p "$STAGE/Contents/MacOS" "$STAGE/Contents/Frameworks" "$STAGE/Contents/Resources"
-clang -O2 -fobjc-arc -framework Cocoa -o "$STAGE/Contents/MacOS/Homeworld" "$HERE/recomp/host/hw_launcher.m"
+clang -O2 -fobjc-arc -framework Cocoa -framework GameController -framework QuartzCore -o "$STAGE/Contents/MacOS/Homeworld" "$HERE/recomp/host/hw_launcher.m"
 cp "$OUT/hw2hd" "$STAGE/Contents/MacOS/hw2hd"
 # the Homebrew libraries the game links (SDL2 via sdl2-compat + SDL3, glslang and SPIRV-Tools for the Metal
 # renderer's shader translation) go into the app, with every reference rewritten, so the app stands alone

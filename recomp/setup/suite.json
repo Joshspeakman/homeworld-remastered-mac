@@ -11,7 +11,9 @@
     "host/hw_launcher.m"
   ],
   "launcher_frameworks": [
-    "Cocoa"
+    "Cocoa",
+    "GameController",
+    "QuartzCore"
   ],
   "games": [
     {
