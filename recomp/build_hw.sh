@@ -17,7 +17,7 @@ if [[ "${HW_SKIP_LIFT:-}" != 1 ]]; then
   grep -E '^lifted|^internal' "$OUT/lift.log"
   echo "== compiling generated code"
   rm -rf "$OUT/obj"; mkdir -p "$OUT/obj"
-  printf '%s\n' "$OUT"/lift_*.c "$OUT/fntab.c" | xargs -n 1 -P "${HW_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN)}" "$HERE/tools/cc1.sh" "$OUT"
+  printf '%s\0' "$OUT"/lift_*.c "$OUT/fntab.c" | xargs -0 -n 1 -P "${HW_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN)}" "$HERE/tools/cc1.sh" "$OUT"
 fi
 echo "== runtime"
 "$HERE/tools/build_hw_runtime.sh" "$OUT"

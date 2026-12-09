@@ -5,6 +5,8 @@ The launch window's game cards (install.sh), written to the data folder's art/ (
 each game from the Homeworld Remastered Collection's Steam store page (app 244160).
   shot_hw1.jpg  Homeworld Remastered: the Mothership in a red nebula
   shot_hw2.jpg  Homeworld 2 Remastered: a battle in blue (its corner caption is cropped off by the launcher)
+  slide-<n>.jpg the store page's other screenshots (1920x1080): the backdrop's slides
+  portrait.jpg  Steam's library capsule (600x900): the framed portrait
 Without them the cards use the backgrounds of Aspyr's launcher in the game's own Resources folder. Logos and the
 window's background are read from there at run time.
 """
@@ -37,6 +39,17 @@ def main():
             if download(listing[min(idx, len(listing) - 1)]['path_full'].split('?')[0], path): got.append(out)
         except Exception:
             pass
+    if os.path.exists(os.path.join(art, 'portrait.jpg')) or download(BASE + 'library_600x900_2x.jpg', os.path.join(art, 'portrait.jpg')): got.append('portrait.jpg')
+    try:
+        if listing is None:
+            with urllib.request.urlopen('https://store.steampowered.com/api/appdetails?appids=244160&filters=screenshots', timeout=20) as r:
+                listing = json.load(r)['244160']['data']['screenshots']
+        names = [x['path_full'].split('?')[0] for x in listing if not any(n in x['path_full'] for n, _ in SHOTS.values())]
+        for k, u in enumerate(names[:8]):
+            p = os.path.join(art, 'slide-%d.jpg' % (k + 1))
+            if os.path.exists(p) or download(u, p): got.append(os.path.basename(p))
+    except Exception:
+        pass
     print(', '.join(got) or 'none')
     return 0 if got else 1
 
